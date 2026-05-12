@@ -1,0 +1,88 @@
+<%- include('layout/header', { titulo: 'Histórico de Importações', pagina: 'importacoes', usuario }) %>
+
+<div class="page-header">
+  <h2>Histórico de Importações</h2>
+  <div class="page-actions">
+    <a href="/importacoes" class="btn btn-outline">← Voltar</a>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  Histórico paginado para evitar carregar muitas importações de uma vez.
+</div>
+
+<div class="tabela-controls">
+  <span class="total-registros"><%= paginacao.total %> importação(ões)</span>
+</div>
+
+<% if (batches.length === 0) { %>
+  <p class="sem-dados">Nenhuma importação realizada ainda.</p>
+<% } else { %>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Tipo</th>
+        <th>Arquivo</th>
+        <th>Status</th>
+        <th>Importadas</th>
+        <th>Duplic.</th>
+        <th>Período</th>
+        <th>Data</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% batches.forEach(b => {
+        var statusBadge = b.status || 'importado';
+      %>
+      <tr>
+        <td><%= b.id %></td>
+        <td><span class="badge badge-tipo"><%= labelRelatorio(b.tipo_relatorio) %></span></td>
+        <td class="td-arquivo" title="<%= b.nome_arquivo_original %>"><%= b.nome_arquivo_original %></td>
+        <td><span class="badge badge-<%= statusBadge %>"><%= statusBadge.toUpperCase() %></span></td>
+        <td>
+          <% if (b.linhas_total > 0) { %>
+            <%= b.linhas_importadas || 0 %>/<%= b.linhas_total %>
+          <% } else { %>—<% } %>
+        </td>
+        <td><%= (b.linhas_duplicadas > 0) ? b.linhas_duplicadas : '—' %></td>
+        <td>
+          <% if (b.periodo_inicio || b.periodo_fim) { %>
+            <%= b.periodo_inicio || '?' %> a <%= b.periodo_fim || '?' %>
+          <% } else { %>
+            —
+          <% } %>
+        </td>
+        <td><%= b.criado_em ? b.criado_em.slice(0,16) : '' %></td>
+        <td>
+          <form method="POST" action="/importacoes/excluir/<%= b.id %>" style="display:inline" onsubmit="return confirm('Remover esta importação e todos os dados associados?')">
+            <button type="submit" class="btn btn-sm btn-danger">Remover</button>
+          </form>
+        </td>
+      </tr>
+      <% if (b.observacao) { %>
+      <tr class="row-obs">
+        <td colspan="9" class="obs-cell"><em>Obs: <%= b.observacao %></em></td>
+      </tr>
+      <% } %>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<% if (paginacao.totalPaginas > 1) { %>
+<div class="paginacao">
+  <% if (paginacao.temAnterior) { %>
+    <a href="/importacoes/historico<%= queryString(queryBase, { page: paginacao.page - 1 }) %>" class="btn btn-sm btn-outline">← Anterior</a>
+  <% } %>
+  <span>Página <%= paginacao.page %> de <%= paginacao.totalPaginas %></span>
+  <% if (paginacao.temProxima) { %>
+    <a href="/importacoes/historico<%= queryString(queryBase, { page: paginacao.page + 1 }) %>" class="btn btn-sm btn-outline">Próxima →</a>
+  <% } %>
+</div>
+<% } %>
+
+<%- include('layout/footer') %>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel inteligente para análise de clientes, serviços, produtos e oportunidades do salão.">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Painel Salão">
+  <meta name="application-name" content="Painel Salão">
+  <meta name="format-detection" content="telephone=no">
+  <title>Login — Painel Salão Inteligente</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="login-logo">
+      <span class="brand-icon-large">✂</span>
+      <h1>Painel Salão Inteligente</h1>
+      <p>Gestão inteligente para o seu salão</p>
+    </div>
+    <% if (erro && erro.length > 0) { %>
+      <div class="alert alert-erro"><%= erro[0] %></div>
+    <% } %>
+    <form method="POST" action="/login" class="login-form">
+      <div class="form-group">
+        <label for="usuario">Usuário</label>
+        <input type="text" id="usuario" name="usuario" required autofocus placeholder="Digite seu usuário">
+      </div>
+      <div class="form-group">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" required placeholder="Digite sua senha">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+    </form>
+    <p class="login-app-hint">Você pode adicionar este painel à tela inicial do celular para usar como app.</p>
+  </div>
+</body>
+</html>

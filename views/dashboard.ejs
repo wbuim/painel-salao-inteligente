@@ -1,0 +1,494 @@
+<%- include('layout/header', { titulo: 'Dashboard', pagina: 'dashboard', usuario }) %>
+
+<div class="page-header">
+  <h2>Dashboard</h2>
+  <div class="page-actions">
+    <a href="/exports/oportunidades.xlsx" class="btn btn-outline">⬇ Exportar Oportunidades</a>
+    <a href="/exports/base-clientes.xlsx" class="btn btn-outline">⬇ Exportar Base</a>
+  </div>
+</div>
+
+<div class="filter-panel">
+  <div>
+    <h3>Filtrar período</h3>
+    <p>
+      <% if (filtros && filtros.modoTodosDados) { %>
+        Visualizando todos os dados importados. Esta análise pode ser mais pesada.
+      <% } else if (filtros && filtros.origemPadrao === 'mes-atual') { %>
+        Visualizando automaticamente o mês atual: <%= formatarDataBR(filtros.dataInicio) %> até <%= formatarDataBR(filtros.dataFim) %>.
+      <% } else if (filtros && filtros.aplicado) { %>
+        Visualizando dados de <%= filtros.dataInicio ? formatarDataBR(filtros.dataInicio) : 'início' %> até <%= filtros.dataFim ? formatarDataBR(filtros.dataFim) : 'hoje' %>.
+      <% } else { %>
+        Visualizando todos os dados importados. Esta análise pode ser mais pesada.
+      <% } %>
+    </p>
+    <% if (cacheInfo) { %>
+      <p class="text-muted">
+        <% if (cacheInfo.usado) { %>
+          Análise carregada do cache. Atualizada em: <%= cacheInfo.atualizado_em %>.
+        <% } else { %>
+          Análise recalculada agora.
+        <% } %>
+      </p>
+    <% } %>
+  </div>
+  <form method="GET" action="/dashboard" class="filter-form">
+    <label>Data inicial
+      <input type="date" name="inicio" value="<%= filtros ? filtros.query.inicio : '' %>">
+    </label>
+    <label>Data final
+      <input type="date" name="fim" value="<%= filtros ? filtros.query.fim : '' %>">
+    </label>
+    <button type="submit" class="btn btn-primary">Aplicar</button>
+    <a href="/dashboard" class="btn btn-outline">Mês atual</a>
+    <a href="/dashboard?todos=1" class="btn btn-outline">Todos os dados</a>
+    <a href="/dashboard/recalcular<%= periodoQueryString || '' %>" class="btn btn-outline">Recalcular análise</a>
+  </form>
+</div>
+
+<% if (semDados) { %>
+  <div class="alert alert-info">
+    Nenhum dado importado ainda. <a href="/importacoes">Importe seu primeiro relatório aqui.</a>
+  </div>
+<% } else { %>
+
+<div class="aviso-periodo">
+  <strong>Atenção:</strong> As análises dependem dos períodos dos relatórios importados. Quando um relatório de cabelo, produto ou Home Care não cobre todo o histórico, a expressão "nunca fez" deve ser interpretada como "não aparece nos relatórios importados".
+</div>
+
+<% if (contextoPeriodo) { %>
+<div class="cards-grid cards-grid-compact">
+  <div class="card">
+    <div class="card-value card-value-sm"><%= contextoPeriodo.periodo %></div>
+    <div class="card-label">Período analisado</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= contextoPeriodo.eventos %></div>
+    <div class="card-label">Eventos no período</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= contextoPeriodo.clientes %></div>
+    <div class="card-label">Clientes no período</div>
+  </div>
+  <div class="card card-success">
+    <div class="card-value">R$ <%= contextoPeriodo.faturamento.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Faturamento no período</div>
+  </div>
+</div>
+<% } %>
+
+<h3 class="section-title">Visão Geral</h3>
+<div class="cards-grid">
+  <div class="card card-primary">
+    <div class="card-value"><%= resumo.total_clientes %></div>
+    <div class="card-label">Clientes únicos</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= resumo.fez_mao %></div>
+    <div class="card-label">Fizeram mão</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= resumo.fez_pe %></div>
+    <div class="card-label">Fizeram pé</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= resumo.fez_cabelo %></div>
+    <div class="card-label">Fizeram cabelo</div>
+  </div>
+  <div class="card card-success">
+    <div class="card-value"><%= resumo.comprou_homecare %></div>
+    <div class="card-label">Compraram Home Care</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= totalBatches %></div>
+    <div class="card-label">Arquivos importados</div>
+  </div>
+</div>
+
+<h3 class="section-title">Oportunidades Comerciais</h3>
+<div class="cards-grid">
+  <div class="card card-warning">
+    <div class="card-value"><%= resumo.servico_sem_homecare %></div>
+    <div class="card-label">Serviço sem Home Care</div>
+    <div class="card-hint">Potencial de venda</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= resumo.homecare_1_compra %></div>
+    <div class="card-label">Home Care 1ª compra</div>
+    <div class="card-hint">Potencial de recompra</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= resumo.so_mao %></div>
+    <div class="card-label">Só mão</div>
+    <div class="card-hint">Oferecer pé</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= resumo.so_pe %></div>
+    <div class="card-label">Só pé</div>
+    <div class="card-hint">Oferecer mão</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= resumo.mao_pe_sem_cabelo %></div>
+    <div class="card-label">Mão+pé sem cabelo</div>
+    <div class="card-hint">Oferecer serviço de cabelo</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= resumo.campanha_cabelo %></div>
+    <div class="card-label">Potencial campanha cabelo</div>
+    <div class="card-hint">Clientes de mão/pé sem cabelo</div>
+  </div>
+</div>
+
+<h3 class="section-title">Principais Oportunidades</h3>
+<div class="oportunidades-lista">
+  <div class="oportun-item">
+    <div class="oportun-icon campanha">📢</div>
+    <div class="oportun-info">
+      <strong>Campanha Home Care</strong>
+      <p><%= resumo.servico_sem_homecare %> clientes fizeram serviço mas nunca compraram Home Care.</p>
+    </div>
+    <a href="/oportunidades?aba=servico_sem_homecare<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <div class="oportun-item">
+    <div class="oportun-icon recompra">🔄</div>
+    <div class="oportun-info">
+      <strong>Recompra Home Care</strong>
+      <p><%= resumo.homecare_1_compra %> clientes compraram Home Care apenas uma vez.</p>
+    </div>
+    <a href="/oportunidades?aba=homecare_1_compra<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <div class="oportun-item">
+    <div class="oportun-icon combo">💅</div>
+    <div class="oportun-info">
+      <strong>Campanha Mão + Pé</strong>
+      <p><%= resumo.so_mao %> clientes só fizeram mão. <%= resumo.so_pe %> só fizeram pé.</p>
+    </div>
+    <a href="/oportunidades?aba=so_mao<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <div class="oportun-item">
+    <div class="oportun-icon cabelo">💇</div>
+    <div class="oportun-info">
+      <strong>Campanha Cabelo</strong>
+      <p><%= resumo.campanha_cabelo %> clientes de mão/pé nunca vieram para cabelo.</p>
+    </div>
+    <a href="/oportunidades?aba=mao_pe_sem_cabelo<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+</div>
+
+<% if (metricas_atendimentos) { %>
+<h3 class="section-title">Análise de Clientes Atendidos</h3>
+<div class="cards-grid">
+  <div class="card card-primary">
+    <div class="card-value"><%= metricas_atendimentos.total_atendidos %></div>
+    <div class="card-label">Clientes atendidos</div>
+  </div>
+  <div class="card">
+    <div class="card-value">R$ <%= metricas_atendimentos.soma_consumo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Total consumido</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= metricas_atendimentos.media_visitas.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) %></div>
+    <div class="card-label">Média de visitas</div>
+  </div>
+  <div class="card card-success">
+    <div class="card-value">R$ <%= metricas_atendimentos.ticket_medio.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Ticket médio por cliente</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= metricas_atendimentos.sem_celular %></div>
+    <div class="card-label">Sem celular cadastrado</div>
+    <div class="card-hint">Contato não disponível</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= metricas_atendimentos.alto_valor %></div>
+    <div class="card-label">Clientes de alto valor</div>
+    <div class="card-hint">Acima do ticket médio</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= metricas_atendimentos.frequentes %></div>
+    <div class="card-label">Clientes frequentes</div>
+    <div class="card-hint">3 ou mais visitas</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= metricas_atendimentos.visita_antiga_60d %></div>
+    <div class="card-label">Última visita &gt; 60 dias</div>
+    <% if (metricas_atendimentos.visita_mais_antiga) { %>
+    <div class="card-hint">Mais antiga: <%= metricas_atendimentos.visita_mais_antiga %></div>
+    <% } %>
+  </div>
+</div>
+<% } %>
+
+<% if (resumo.faturamento_total_base > 0) { %>
+<h3 class="section-title">Análise Financeira por Cliente</h3>
+<div class="cards-grid">
+  <div class="card card-primary">
+    <div class="card-value">R$ <%= resumo.faturamento_total_base.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Faturamento total importado</div>
+  </div>
+  <div class="card card-success">
+    <div class="card-value">R$ <%= resumo.ticket_medio_geral.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Ticket médio geral</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= resumo.clientes_alto_valor %></div>
+    <div class="card-label">Clientes de alto valor</div>
+    <div class="card-hint">Faturamento ≥ R$ 1.000</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= resumo.alto_valor_sem_homecare %></div>
+    <div class="card-label">Alto valor sem Home Care</div>
+    <div class="card-hint">Oportunidade estratégica</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= resumo.frequentes_ticket_baixo %></div>
+    <div class="card-label">Frequentes ticket baixo</div>
+    <div class="card-hint">5+ comandas, ticket &lt; R$ 100</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= resumo.ticket_alto_baixa_frequencia %></div>
+    <div class="card-label">Ticket alto baixa freq.</div>
+    <div class="card-hint">Ticket ≥ R$ 250, ≤ 3 visitas</div>
+  </div>
+  <div class="card card-success">
+    <div class="card-value"><%= resumo.alto_valor_homecare_uma_vez %></div>
+    <div class="card-label">Alto valor HC 1x</div>
+    <div class="card-hint">Recompra de Home Care</div>
+  </div>
+</div>
+
+<div class="oportunidades-lista">
+  <div class="oportun-item">
+    <div class="oportun-icon">💎</div>
+    <div class="oportun-info">
+      <strong>Clientes de Alto Valor</strong>
+      <p><%= resumo.clientes_alto_valor %> clientes com faturamento acima de R$ 1.000. Priorizar relacionamento e ações VIP.</p>
+    </div>
+    <a href="/oportunidades?aba=clientes_alto_valor<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <div class="oportun-item">
+    <div class="oportun-icon">🎯</div>
+    <div class="oportun-info">
+      <strong>Alto Valor sem Home Care</strong>
+      <p><%= resumo.alto_valor_sem_homecare %> clientes de alto valor nunca compraram Home Care.</p>
+    </div>
+    <a href="/oportunidades?aba=alto_valor_sem_homecare<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <div class="oportun-item">
+    <div class="oportun-icon">📈</div>
+    <div class="oportun-info">
+      <strong>Frequentes com Ticket Baixo</strong>
+      <p><%= resumo.frequentes_ticket_baixo %> clientes frequentes com ticket abaixo de R$ 100. Oferecer upgrade ou combo.</p>
+    </div>
+    <a href="/oportunidades?aba=frequentes_ticket_baixo<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <div class="oportun-item">
+    <div class="oportun-icon">🔁</div>
+    <div class="oportun-info">
+      <strong>Ticket Alto Baixa Frequência</strong>
+      <p><%= resumo.ticket_alto_baixa_frequencia %> clientes com ticket acima de R$ 250 e poucas visitas. Criar ação de retorno.</p>
+    </div>
+    <a href="/oportunidades?aba=ticket_alto_baixa_frequencia<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+</div>
+<% } %>
+
+<% if (resumo.analises_0180) { %>
+<h3 class="section-title">Vendas Detalhadas — 0180</h3>
+<div class="aviso-periodo" style="margin-bottom:1rem;">
+  O relatório 0180 detalha itens vendidos/realizados no período importado. Análises como "sem produto" consideram apenas os relatórios 0180 importados e podem não representar todo o histórico.
+</div>
+<div class="cards-grid">
+  <div class="card card-primary">
+    <div class="card-value">R$ <%= resumo.analises_0180.faturamento_total_0180.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Faturamento total 0180</div>
+  </div>
+  <div class="card card-success">
+    <div class="card-value">R$ <%= resumo.analises_0180.faturamento_servicos_0180.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Faturamento serviços</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value">R$ <%= resumo.analises_0180.faturamento_produtos_0180.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+    <div class="card-label">Faturamento produtos</div>
+    <% var pctProd = resumo.analises_0180.faturamento_total_0180 > 0 ? (resumo.analises_0180.faturamento_produtos_0180 / resumo.analises_0180.faturamento_total_0180 * 100).toFixed(1) : 0; %>
+    <div class="card-hint"><%= pctProd %>% do faturamento</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= resumo.analises_0180.comandas_unicas_0180 %></div>
+    <div class="card-label">Comandas únicas</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= resumo.analises_0180.qtd_comandas_servico_e_produto %></div>
+    <div class="card-label">Comandas serviço + produto</div>
+    <div class="card-hint">Taxa de conversão: <%= resumo.analises_0180.taxa_conversao_servico_produto %>%</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= resumo.clientes_servico_sem_produto_0180 %></div>
+    <div class="card-label">Clientes serviço s/ produto</div>
+    <div class="card-hint">Oportunidade de venda</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= resumo.clientes_cabelo_sem_produto_0180 %></div>
+    <div class="card-label">Cabelo s/ produto</div>
+    <div class="card-hint">Oferecer Home Care</div>
+  </div>
+  <div class="card">
+    <div class="card-value"><%= resumo.analises_0180.profissionais_unicos_0180 %></div>
+    <div class="card-label">Profissionais únicos</div>
+  </div>
+</div>
+
+<div class="oportunidades-lista">
+  <div class="oportun-item">
+    <div class="oportun-icon">🛍️</div>
+    <div class="oportun-info">
+      <strong>Serviço sem Produto — 0180</strong>
+      <p><%= resumo.clientes_servico_sem_produto_0180 %> clientes consumiram serviço, mas não compraram produto no período.</p>
+    </div>
+    <a href="/oportunidades?aba=clientes_servico_sem_produto_0180<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <div class="oportun-item">
+    <div class="oportun-icon">💇</div>
+    <div class="oportun-info">
+      <strong>Cabelo sem Produto — 0180</strong>
+      <p><%= resumo.clientes_cabelo_sem_produto_0180 %> clientes fizeram serviço de cabelo sem produto associado.</p>
+    </div>
+    <a href="/oportunidades?aba=clientes_cabelo_sem_produto_0180<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <% if (resumo.profissionais_baixa_venda_produto > 0) { %>
+  <div class="oportun-item">
+    <div class="oportun-icon">📊</div>
+    <div class="oportun-info">
+      <strong>Profissionais — Baixa Venda Produto</strong>
+      <p><%= resumo.profissionais_baixa_venda_produto %> profissionais com faturamento de produtos abaixo de 5% do total.</p>
+    </div>
+    <a href="/oportunidades?aba=profissionais_baixa_venda_produto<%= periodoQuerySuffix %>" class="btn btn-sm btn-primary">Ver lista</a>
+  </div>
+  <% } %>
+</div>
+<% } %>
+
+<% if (chartData) { %>
+<h3 class="section-title">Visão Estratégica</h3>
+<div class="charts-grid">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Oportunidades Comerciais</h4>
+      <p class="chart-desc">Tamanho de cada segmento de oportunidade</p>
+    </div>
+    <canvas id="chart-oportunidades"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Clientes por Tipo de Consumo</h4>
+      <p class="chart-desc">Distribuição por serviço utilizado</p>
+    </div>
+    <canvas id="chart-consumo"></canvas>
+    <p class="chart-note">Uma cliente pode aparecer em mais de uma categoria.</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Potencial de Home Care</h4>
+      <p class="chart-desc">Clientes com oportunidade de venda de produtos</p>
+    </div>
+    <canvas id="chart-homecare"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Relatórios Importados por Tipo</h4>
+      <p class="chart-desc">Quantidade de arquivos importados por categoria</p>
+    </div>
+    <canvas id="chart-importacoes"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Qualidade da Base</h4>
+      <p class="chart-desc">Completude dos dados de contato</p>
+    </div>
+    <canvas id="chart-qualidade"></canvas>
+    <div class="chart-stats">
+      <span>Total de clientes: <strong><%= chartData.qualidadeBase.total %></strong></span>
+      <span>Com celular: <strong><%= chartData.qualidadeBase.comCelular %></strong></span>
+      <span>Sem celular: <strong><%= chartData.qualidadeBase.semCelular %></strong></span>
+      <span>Cruzados por nome: <strong><%= chartData.qualidadeBase.cruzadosPorNome %></strong></span>
+    </div>
+  </div>
+
+  <% if (chartData.estrategicas) { %>
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Clientes Estratégicas</h4>
+      <p class="chart-desc">Segmentos baseados em faturamento e frequência</p>
+    </div>
+    <canvas id="chart-estrategicas"></canvas>
+  </div>
+  <% } %>
+
+</div>
+
+<% if (chartData.vendasDetalhadas) { %>
+<h3 class="section-title">Gráficos — Vendas Detalhadas 0180</h3>
+<div class="charts-grid">
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Serviços x Produtos</h4>
+      <p class="chart-desc">Faturamento por categoria (R$)</p>
+    </div>
+    <canvas id="chart-0180-servicos-produtos"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Comandas por Tipo</h4>
+      <p class="chart-desc">Quantidade de comandas por composição</p>
+    </div>
+    <canvas id="chart-0180-comandas-tipo"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Top 10 Serviços</h4>
+      <p class="chart-desc">Faturamento por serviço (R$)</p>
+    </div>
+    <canvas id="chart-0180-top-servicos"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Top 10 Produtos</h4>
+      <p class="chart-desc">Faturamento por produto (R$)</p>
+    </div>
+    <canvas id="chart-0180-top-produtos"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <h4 class="chart-title">Top Profissionais</h4>
+      <p class="chart-desc">Faturamento total por profissional (R$)</p>
+    </div>
+    <canvas id="chart-0180-top-profissionais"></canvas>
+  </div>
+
+</div>
+<% } %>
+<% } %>
+
+<% if (ultimaImportacao) { %>
+<p class="ultima-importacao">Última importação: <strong><%= ultimaImportacao.tipo_relatorio %></strong> — <%= ultimaImportacao.nome_arquivo_original %> em <%= ultimaImportacao.criado_em %></p>
+<% } %>
+
+<% } %>
+
+<% if (typeof chartData !== 'undefined' && chartData) { %>
+<script>window.DASHBOARD_CHART_DATA = <%- JSON.stringify(chartData) %>;</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/js/dashboard.js"></script>
+<% } %>
+
+<%- include('layout/footer') %>

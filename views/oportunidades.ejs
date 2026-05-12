@@ -1,0 +1,214 @@
+<%- include('layout/header', { titulo: 'Oportunidades', pagina: 'oportunidades', usuario }) %>
+
+<div class="page-header">
+  <h2>Oportunidades Comerciais</h2>
+  <div class="page-actions">
+    <a href="/exports/oportunidades.xlsx" class="btn btn-outline">⬇ Exportar Excel</a>
+  </div>
+</div>
+
+<div class="filter-panel">
+  <div>
+    <h3>Filtrar período</h3>
+    <p>
+      <% if (filtros && filtros.modoTodosDados) { %>
+        Visualizando todos os dados importados. Esta análise pode ser mais pesada.
+      <% } else if (filtros && filtros.origemPadrao === 'mes-atual') { %>
+        Visualizando automaticamente o mês atual: <%= formatarDataBR(filtros.dataInicio) %> até <%= formatarDataBR(filtros.dataFim) %>.
+      <% } else if (filtros && filtros.aplicado) { %>
+        Visualizando dados de <%= filtros.dataInicio ? formatarDataBR(filtros.dataInicio) : 'início' %> até <%= filtros.dataFim ? formatarDataBR(filtros.dataFim) : 'hoje' %>.
+      <% } else { %>
+        Visualizando todos os dados importados. Esta análise pode ser mais pesada.
+      <% } %>
+    </p>
+    <% if (cacheInfo) { %>
+      <p class="text-muted">
+        <% if (cacheInfo.usado) { %>
+          Análise carregada do cache. Atualizada em: <%= cacheInfo.atualizado_em %>.
+        <% } else { %>
+          Análise recalculada agora.
+        <% } %>
+      </p>
+    <% } %>
+  </div>
+  <form method="GET" action="/oportunidades" class="filter-form">
+    <input type="hidden" name="aba" value="<%= abaAtiva %>">
+    <% if (busca) { %><input type="hidden" name="busca" value="<%= busca %>"><% } %>
+    <label>Data inicial
+      <input type="date" name="inicio" value="<%= filtros ? filtros.query.inicio : '' %>">
+    </label>
+    <label>Data final
+      <input type="date" name="fim" value="<%= filtros ? filtros.query.fim : '' %>">
+    </label>
+    <button type="submit" class="btn btn-primary">Aplicar</button>
+    <a href="/oportunidades?aba=<%= abaAtiva %><%= busca ? '&busca=' + encodeURIComponent(busca) : '' %>" class="btn btn-outline">Mês atual</a>
+    <a href="/oportunidades?aba=<%= abaAtiva %><%= busca ? '&busca=' + encodeURIComponent(busca) : '' %>&todos=1" class="btn btn-outline">Todos os dados</a>
+    <a href="/oportunidades/recalcular<%= periodoQueryString || '' %>" class="btn btn-outline">Recalcular análise</a>
+  </form>
+</div>
+
+<% if (semDados) { %>
+  <div class="alert alert-info">Nenhum dado importado. <a href="/importacoes">Importe relatórios</a> para ver oportunidades.</div>
+<% } else { %>
+
+<div class="aviso-periodo">
+  <strong>Atenção:</strong> "Nunca fez" significa "não aparece nos relatórios importados". Importe todos os relatórios disponíveis para melhor precisão.
+</div>
+
+<div class="abas-container">
+  <div class="abas-nav">
+    <% abas.forEach(aba => { %>
+      <a href="/oportunidades?aba=<%= aba.key %><%= busca ? '&busca=' + encodeURIComponent(busca) : '' %><%= periodoQuerySuffix %>"
+         class="aba-btn <%= abaAtiva === aba.key ? 'ativo' : '' %> <%= aba.financeiro ? 'aba-financeiro' : '' %>">
+        <%= aba.label %>
+      </a>
+    <% }) %>
+  </div>
+
+  <% if (sugestao) { %>
+  <div class="sugestao-box">
+    <span class="sugestao-icon">💡</span>
+    <strong>Sugestão de ação:</strong> <%= sugestao %>
+  </div>
+  <% } %>
+
+  <div class="tabela-controls">
+    <form method="GET" action="/oportunidades" class="busca-form">
+      <input type="hidden" name="aba" value="<%= abaAtiva %>">
+      <% if (filtros && filtros.dataInicio) { %><input type="hidden" name="inicio" value="<%= filtros.dataInicio %>"><% } %>
+      <% if (filtros && filtros.dataFim) { %><input type="hidden" name="fim" value="<%= filtros.dataFim %>"><% } %>
+      <% if (filtros && filtros.modoTodosDados) { %><input type="hidden" name="todos" value="1"><% } %>
+      <input type="text" name="busca" value="<%= busca %>"
+        placeholder="<%= modoExibicao === 'profissional' ? 'Buscar por profissional...' : 'Buscar por nome, celular ou e-mail...' %>">
+      <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
+      <% if (busca) { %><a href="/oportunidades?aba=<%= abaAtiva %><%= periodoQuerySuffix %>" class="btn btn-sm btn-outline">Limpar</a><% } %>
+    </form>
+    <span class="total-registros">
+      <% if (modoExibicao === 'profissional') { %><%= clientes.length %> profissional(is)<% } else { %><%= clientes.length %> cliente(s)<% } %>
+    </span>
+  </div>
+
+  <% if (clientes.length === 0) { %>
+    <div class="sem-dados-tabela">
+      <% if (busca) { %>
+        Nenhum resultado para "<%= busca %>".
+      <% } else if (modoExibicao === 'profissional') { %>
+        Nenhum profissional nesta categoria. Importe o Relatório 0180 para ver análises de profissionais.
+      <% } else if (modoExibicao === 'cliente_0180') { %>
+        Nenhum cliente nesta categoria. Importe o Relatório 0180 (Vendas Detalhadas) para ver estas análises.
+      <% } else if (mostraFinanceiro) { %>
+        Nenhum cliente nesta categoria. Importe o relatório "Faturamento por Cliente / Ticket Médio" para ver análises financeiras.
+      <% } else { %>
+        Nenhum cliente nesta categoria. Boas notícias!
+      <% } %>
+    </div>
+  <% } else { %>
+  <div class="table-responsive">
+    <% if (modoExibicao === 'profissional') { %>
+    <%/* Tabela de profissionais — Relatório 0180 */%>
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Profissional</th>
+          <th>Fat. Serviços</th>
+          <th>Fat. Produtos</th>
+          <th>% Produtos</th>
+          <th>Qtd Itens</th>
+          <th>Sugestão</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% clientes.forEach(p => { %>
+        <% var pctProd = p.faturamento_total > 0 ? Math.round((p.faturamento_produtos / p.faturamento_total) * 100) : 0; %>
+        <tr>
+          <td><%= p.profissional || '—' %></td>
+          <td class="td-valor"><%= formatarMoeda(p.faturamento_servicos) %></td>
+          <td class="td-valor"><%= formatarMoeda(p.faturamento_produtos) %></td>
+          <td><%= pctProd %>%</td>
+          <td><%= p.qtd_itens || 0 %></td>
+          <td class="sugestao-cell"><%= sugestao %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } else if (modoExibicao === 'cliente_0180') { %>
+    <%/* Tabela de clientes — Relatório 0180 */%>
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Celular</th>
+          <th>E-mail</th>
+          <th>Fat. Serviços 0180</th>
+          <th>Fat. Produtos 0180</th>
+          <th>Última mov.</th>
+          <th>Oportunidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% clientes.forEach(c => { %>
+        <tr>
+          <td><%= c.nome || '—' %></td>
+          <td><%= c.celular || '—' %></td>
+          <td><%= c.email || '—' %></td>
+          <td class="td-valor"><%= formatarMoeda(c.faturamento_servicos_0180) %></td>
+          <td class="td-valor"><%= formatarMoeda(c.faturamento_produtos_0180) %></td>
+          <td><%= c.ultima_data_evento || '—' %></td>
+          <td class="sugestao-cell"><%= sugestao %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } else { %>
+    <%/* Tabela padrão de clientes */%>
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Celular</th>
+          <th>E-mail</th>
+          <% if (mostraFinanceiro) { %>
+          <th>Faturamento</th>
+          <th>Nº Comandas</th>
+          <th>Ticket Médio</th>
+          <% } else { %>
+          <th>Mão</th>
+          <th>Pé</th>
+          <th>Cabelo</th>
+          <th>HC (qtd)</th>
+          <th>Última mov.</th>
+          <% } %>
+          <th>Oportunidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% clientes.forEach(c => { %>
+        <tr>
+          <td><%= c.nome || '—' %></td>
+          <td><%= c.celular || '—' %></td>
+          <td><%= c.email || '—' %></td>
+          <% if (mostraFinanceiro) { %>
+          <td class="td-valor"><%= formatarMoeda(c.faturamento_total) %></td>
+          <td><%= c.numero_comandas || '—' %></td>
+          <td class="td-valor"><%= c.ticket_medio ? formatarMoeda(c.ticket_medio) : '—' %></td>
+          <% } else { %>
+          <td class="<%= c.fez_mao ? 'sim' : 'nao' %>"><%= c.fez_mao ? '✓' : '—' %></td>
+          <td class="<%= c.fez_pe ? 'sim' : 'nao' %>"><%= c.fez_pe ? '✓' : '—' %></td>
+          <td class="<%= c.fez_cabelo ? 'sim' : 'nao' %>"><%= c.fez_cabelo ? '✓' : '—' %></td>
+          <td><%= c.qtd_compras_homecare || 0 %></td>
+          <td><%= c.ultima_data_evento || '—' %></td>
+          <% } %>
+          <td class="sugestao-cell"><%= sugestao %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+  <% } %>
+
+</div>
+
+<% } %>
+
+<%- include('layout/footer') %>

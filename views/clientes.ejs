@@ -1,0 +1,79 @@
+<%- include('layout/header', { titulo: 'Clientes', pagina: 'clientes', usuario }) %>
+
+<div class="page-header">
+  <h2>Base Unificada de Clientes</h2>
+  <div class="page-actions">
+    <a href="/exports/base-clientes.xlsx" class="btn btn-outline">⬇ Exportar Base</a>
+  </div>
+</div>
+
+<% if (semDados) { %>
+  <div class="alert alert-info">Nenhum cliente ainda. <a href="/importacoes">Importe relatórios</a> para construir a base.</div>
+<% } else { %>
+
+<div class="tabela-controls">
+  <form method="GET" action="/clientes" class="busca-form">
+    <input type="text" name="busca" value="<%= busca %>" placeholder="Buscar por nome, celular ou e-mail...">
+    <input type="hidden" name="limit" value="<%= paginacao.limit %>">
+    <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
+    <% if (busca) { %><a href="/clientes" class="btn btn-sm btn-outline">Limpar</a><% } %>
+  </form>
+  <span class="total-registros"><%= paginacao.total %> cliente(s) encontrado(s)</span>
+</div>
+
+<% if (paginacao.total > paginacao.limit) { %>
+  <div class="alert alert-info">Use a busca ou paginação para refinar os resultados.</div>
+<% } %>
+
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Celular</th>
+        <th>E-mail</th>
+        <th>Mão</th>
+        <th>Pé</th>
+        <th>Cabelo</th>
+        <th>HC</th>
+        <th>Qtd HC</th>
+        <th>Serviços</th>
+        <th>Última mov.</th>
+        <th>Cadastro via</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% clientes.forEach(c => { %>
+      <tr>
+        <td><%= c.nome || '—' %></td>
+        <td><%= c.celular || '—' %></td>
+        <td><%= c.email || '—' %></td>
+        <td class="<%= c.fez_mao ? 'sim' : 'nao' %>"><%= c.fez_mao ? '✓' : '—' %></td>
+        <td class="<%= c.fez_pe ? 'sim' : 'nao' %>"><%= c.fez_pe ? '✓' : '—' %></td>
+        <td class="<%= c.fez_cabelo ? 'sim' : 'nao' %>"><%= c.fez_cabelo ? '✓' : '—' %></td>
+        <td class="<%= c.comprou_homecare ? 'sim' : 'nao' %>"><%= c.comprou_homecare ? '✓' : '—' %></td>
+        <td><%= c.qtd_compras_homecare || 0 %></td>
+        <td><%= c.qtd_eventos_servico || 0 %></td>
+        <td><%= c.ultima_data_evento || '—' %></td>
+        <td><span class="badge badge-origem"><%= c.origem_chave || '—' %></span></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<% if (paginacao.totalPaginas > 1) { %>
+<div class="paginacao">
+  <% if (paginacao.temAnterior) { %>
+    <a href="/clientes<%= queryString(queryBase, { page: paginacao.page - 1 }) %>" class="btn btn-sm btn-outline">← Anterior</a>
+  <% } %>
+  <span>Página <%= paginacao.page %> de <%= paginacao.totalPaginas %></span>
+  <% if (paginacao.temProxima) { %>
+    <a href="/clientes<%= queryString(queryBase, { page: paginacao.page + 1 }) %>" class="btn btn-sm btn-outline">Próxima →</a>
+  <% } %>
+</div>
+<% } %>
+
+<% } %>
+
+<%- include('layout/footer') %>

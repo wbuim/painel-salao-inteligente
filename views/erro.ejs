@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Erro — Painel Salão Inteligente</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="erro-container">
+    <div class="erro-icon">⚠</div>
+    <h2>Ops! Algo deu errado</h2>
+    <p class="erro-mensagem"><%= typeof mensagem !== 'undefined' ? mensagem : 'Erro desconhecido.' %></p>
+    <% if (typeof detalhe !== 'undefined' && detalhe) { %>
+      <pre class="erro-detalhe"><%= detalhe %></pre>
+    <% } %>
+    <a href="/dashboard" class="btn btn-primary">Voltar ao Dashboard</a>
+  </div>
+</body>
+</html>

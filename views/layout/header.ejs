@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel inteligente para análise de clientes, serviços, produtos e oportunidades do salão.">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Painel Salão">
+  <meta name="application-name" content="Painel Salão">
+  <meta name="format-detection" content="telephone=no">
+  <title><%= typeof titulo !== 'undefined' ? titulo + ' — ' : '' %>Painel Salão Inteligente</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-icon">✂</span>
+      <span>Painel Salão</span>
+    </div>
+    <ul class="navbar-menu">
+      <li><a href="/dashboard" class="<%= typeof pagina !== 'undefined' && pagina === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+      <li><a href="/importacoes" class="<%= typeof pagina !== 'undefined' && pagina === 'importacoes' ? 'active' : '' %>">Importações</a></li>
+      <li><a href="/oportunidades" class="<%= typeof pagina !== 'undefined' && pagina === 'oportunidades' ? 'active' : '' %>">Oportunidades</a></li>
+      <li><a href="/clientes" class="<%= typeof pagina !== 'undefined' && pagina === 'clientes' ? 'active' : '' %>">Clientes</a></li>
+      <li><a href="/homecare" class="<%= typeof pagina !== 'undefined' && pagina === 'homecare' ? 'active' : '' %>">Home Care</a></li>
+      <li><a href="/duplicidades" class="<%= typeof pagina !== 'undefined' && pagina === 'duplicidades' ? 'active' : '' %>">Duplicidades</a></li>
+      <li><a href="/guia" class="<%= typeof pagina !== 'undefined' && pagina === 'guia' ? 'active' : '' %>">Guia</a></li>
+    </ul>
+    <div class="navbar-user">
+      <span class="user-name"><%= typeof usuario !== 'undefined' ? usuario : '' %></span>
+      <a href="/logout" class="btn-logout">Sair</a>
+    </div>
+  </nav>
+  <main class="main-content">

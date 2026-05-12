@@ -1,0 +1,86 @@
+<%- include('layout/header', { titulo: 'Duplicidades', pagina: 'duplicidades', usuario }) %>
+
+<div class="page-header">
+  <h2>Clientes com Possível Duplicidade</h2>
+</div>
+
+<div class="alert alert-info">
+  Duplicidades surgem quando o mesmo cliente aparece com grafias diferentes ou sem telefone em alguns relatórios. Revise e, se necessário, uniformize no sistema de origem.
+</div>
+
+<% if (semDados) { %>
+  <div class="alert alert-info">Nenhum dado para analisar.</div>
+<% } else { %>
+
+<div class="tabela-controls">
+  <form method="GET" action="/duplicidades" class="busca-form">
+    <select name="tipo">
+      <option value="nome" <%= tipo === 'nome' ? 'selected' : '' %>>Por nome</option>
+      <option value="celular" <%= tipo === 'celular' ? 'selected' : '' %>>Por celular</option>
+    </select>
+    <input type="text" name="busca" value="<%= busca %>" placeholder="Buscar por nome ou celular...">
+    <input type="hidden" name="limit" value="<%= paginacao.limit %>">
+    <button type="submit" class="btn btn-sm btn-primary">Filtrar</button>
+    <% if (busca || tipo !== 'nome') { %><a href="/duplicidades" class="btn btn-sm btn-outline">Limpar</a><% } %>
+  </form>
+  <span class="total-registros"><%= paginacao.total %> grupo(s)</span>
+</div>
+
+<% if (paginacao.total > paginacao.limit) { %>
+  <div class="alert alert-info">Use a busca ou paginação para refinar os resultados.</div>
+<% } %>
+
+<h3><%= tipo === 'celular' ? 'Por Celular Normalizado' : 'Por Nome Normalizado' %></h3>
+<% if (grupos.length === 0) { %>
+  <p class="sem-dados">Nenhuma duplicidade detectada para este filtro.</p>
+<% } else { %>
+  <% grupos.forEach(grupo => { %>
+  <div class="duplicidade-grupo">
+    <div class="duplicidade-header">
+      <strong>
+        <% if (tipo === 'celular') { %>
+          Celular: <%= grupo.celular_normalizado %>
+        <% } else { %>
+          <%= grupo.nome_normalizado %>
+        <% } %>
+      </strong>
+      <span class="badge badge-warning"><%= grupo.total %> registros</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr><th>ID</th><th>Nome Original</th><th>Celular</th><th>E-mail</th><th>Origem</th><th>Criado em</th></tr>
+        </thead>
+        <tbody>
+          <% grupo.clientes.forEach(c => { %>
+          <tr>
+            <td><%= c.id %></td>
+            <td><%= c.nome_original %></td>
+            <td><%= c.celular || '—' %></td>
+            <td><%= c.email || '—' %></td>
+            <td><span class="badge badge-origem"><%= c.origem_chave %></span></td>
+            <td><%= c.criado_em ? c.criado_em.slice(0,16) : '' %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% }) %>
+<% } %>
+
+<% if (paginacao.totalPaginas > 1) { %>
+<div class="paginacao">
+  <% if (paginacao.temAnterior) { %>
+    <a href="/duplicidades<%= queryString(queryBase, { page: paginacao.page - 1 }) %>" class="btn btn-sm btn-outline">← Anterior</a>
+  <% } %>
+  <span>Página <%= paginacao.page %> de <%= paginacao.totalPaginas %></span>
+  <% if (paginacao.temProxima) { %>
+    <a href="/duplicidades<%= queryString(queryBase, { page: paginacao.page + 1 }) %>" class="btn btn-sm btn-outline">Próxima →</a>
+  <% } %>
+</div>
+<% } %>
+
+<% } %>
+
+<%- include('layout/footer') %>

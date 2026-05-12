@@ -1,0 +1,115 @@
+<%- include('layout/header', { titulo: 'Processando Importação', pagina: 'importacoes', usuario }) %>
+
+<div class="page-header">
+  <h2>Importação em Andamento</h2>
+  <a href="/importacoes" class="btn btn-secondary btn-sm">← Voltar</a>
+</div>
+
+<div id="status-container" data-job-id="<%= job.id %>">
+
+  <%# ── Cards de resumo ──────────────────────────────────────────────────── %>
+  <div class="job-cards">
+    <div class="job-card">
+      <div class="job-card-label">Status</div>
+      <div class="job-card-valor" id="js-status">
+        <span class="badge badge-<%= job.status %>"><%= job.status.toUpperCase() %></span>
+      </div>
+    </div>
+    <div class="job-card">
+      <div class="job-card-label">Arquivos</div>
+      <div class="job-card-valor" id="js-arquivos"><%= job.arquivos_processados %>/<%= job.total_arquivos %></div>
+    </div>
+    <div class="job-card">
+      <div class="job-card-label">Linhas processadas</div>
+      <div class="job-card-valor" id="js-linhas-processadas"><%= job.linhas_processadas || 0 %>/<%= job.linhas_total || 0 %></div>
+    </div>
+    <div class="job-card">
+      <div class="job-card-label">Linhas importadas</div>
+      <div class="job-card-valor" id="js-linhas-importadas"><%= job.linhas_importadas %></div>
+    </div>
+    <div class="job-card">
+      <div class="job-card-label">Duplicadas ignoradas</div>
+      <div class="job-card-valor" id="js-linhas-dup"><%= job.linhas_duplicadas %></div>
+    </div>
+  </div>
+
+  <%# ── Barra de progresso ──────────────────────────────────────────────── %>
+  <div class="progresso-wrap">
+    <div class="progresso-labels">
+      <span id="js-arquivo-atual"><%= job.arquivo_atual ? `Processando: ${job.arquivo_atual}` : (job.status === 'pendente' ? 'Aguardando início…' : job.mensagem || '') %></span>
+      <span id="js-pct"><%= job.progresso_percentual %>%</span>
+    </div>
+    <div class="progresso-bar-bg">
+      <div class="progresso-bar-fill" id="js-progresso-bar" style="width:<%= job.progresso_percentual %>%"></div>
+    </div>
+  </div>
+
+  <%# ── Tabela de arquivos ──────────────────────────────────────────────── %>
+  <div class="job-files-wrap">
+    <h3>Arquivos</h3>
+    <table class="table" id="js-tabela-arquivos">
+      <thead>
+        <tr>
+          <th>Arquivo</th>
+          <th>Status</th>
+          <th>Lidas</th>
+          <th>Importadas</th>
+          <th>Dup.</th>
+          <th>Erro</th>
+          <th>Mensagem</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% arquivos.forEach(function(arq) { %>
+        <tr id="js-file-row-<%= arq.id %>">
+          <td class="td-arquivo" title="<%= arq.nome_arquivo_original %>"><%= arq.nome_arquivo_original %></td>
+          <td><span class="badge badge-<%= arq.status %>"><%= arq.status.toUpperCase() %></span></td>
+          <td class="js-file-total"><%= arq.linhas_total || '—' %></td>
+          <td class="js-file-imp"><%= arq.linhas_importadas || '—' %></td>
+          <td class="js-file-dup"><%= arq.linhas_duplicadas > 0 ? arq.linhas_duplicadas : '—' %></td>
+          <td class="js-file-err"><%= arq.linhas_erro > 0 ? arq.linhas_erro : '—' %></td>
+          <td class="js-file-msg"><%= arq.mensagem || '' %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <%# ── Ação final ─────────────────────────────────────────────────────── %>
+  <div id="js-acao-final" style="display:none; margin-top:1.25rem; text-align:center;">
+    <a href="/importacoes" class="btn btn-primary">Ver histórico de importações</a>
+    <a href="/dashboard" class="btn btn-secondary" style="margin-left:0.5rem;">Ir para o Dashboard</a>
+  </div>
+
+</div>
+
+<style>
+.job-cards { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.job-card { background: #fff; border-radius: 8px; padding: 0.875rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); min-width: 150px; flex: 1; }
+.job-card-label { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.375rem; }
+.job-card-valor { font-size: 1.35rem; font-weight: 700; color: #111827; }
+
+.progresso-wrap { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+.progresso-labels { display: flex; justify-content: space-between; font-size: 0.85rem; color: #374151; margin-bottom: 0.5rem; }
+.progresso-bar-bg { background: #e5e7eb; border-radius: 999px; height: 14px; overflow: hidden; }
+.progresso-bar-fill { background: linear-gradient(90deg, #7c3aed, #a78bfa); height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+.job-files-wrap { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+.job-files-wrap h3 { font-size: 0.9rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+
+.badge { display: inline-block; padding: 0.15em 0.55em; border-radius: 4px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; }
+.badge-pendente    { background: #e5e7eb; color: #374151; }
+.badge-processando { background: #dbeafe; color: #1e40af; }
+.badge-concluido   { background: #d1fae5; color: #065f46; }
+.badge-importado   { background: #d1fae5; color: #065f46; }
+.badge-parcial     { background: #fef3c7; color: #92400e; }
+.badge-duplicado   { background: #dbeafe; color: #1e40af; }
+.badge-rejeitado   { background: #fee2e2; color: #991b1b; }
+.badge-erro        { background: #fee2e2; color: #991b1b; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+</style>
+
+<script src="/js/importacao-status.js"></script>
+
+<%- include('layout/footer') %>

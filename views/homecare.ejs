@@ -1,0 +1,128 @@
+<%- include('layout/header', { titulo: 'Home Care', pagina: 'homecare', usuario }) %>
+
+<div class="page-header">
+  <h2>Análise Home Care</h2>
+  <div class="page-actions">
+    <a href="/exports/oportunidades.xlsx" class="btn btn-outline">⬇ Exportar</a>
+  </div>
+</div>
+
+<% if (semDados) { %>
+  <div class="alert alert-info">Nenhum dado importado. <a href="/importacoes">Importe relatórios</a> para ver análises.</div>
+<% } else { %>
+
+<div class="cards-grid">
+  <div class="card card-success">
+    <div class="card-value"><%= stats.total_compradores %></div>
+    <div class="card-label">Compraram Home Care</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= stats.total_nao_compraram %></div>
+    <div class="card-label">Fizeram serviço mas nunca compraram</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= stats.media_compras %></div>
+    <div class="card-label">Média de compras (entre compradores)</div>
+  </div>
+  <div class="card card-warning">
+    <div class="card-value"><%= stats.recompra_potencial %></div>
+    <div class="card-label">Potencial de recompra (1 compra)</div>
+  </div>
+  <div class="card card-info">
+    <div class="card-value"><%= stats.cabelo_sem_hc %></div>
+    <div class="card-label">Cabelo sem Home Care</div>
+  </div>
+</div>
+
+<div class="tabela-controls">
+  <form method="GET" action="/homecare" class="busca-form">
+    <select name="filtro">
+      <option value="compradores" <%= filtro === 'compradores' ? 'selected' : '' %>>Compradores</option>
+      <option value="nunca" <%= filtro === 'nunca' ? 'selected' : '' %>>Nunca comprou</option>
+      <option value="uma_vez" <%= filtro === 'uma_vez' ? 'selected' : '' %>>Comprou uma vez</option>
+      <option value="mais_de_uma" <%= filtro === 'mais_de_uma' ? 'selected' : '' %>>Comprou mais de uma vez</option>
+    </select>
+    <input type="text" name="busca" value="<%= busca %>" placeholder="Buscar por cliente, celular ou e-mail...">
+    <input type="hidden" name="limit" value="<%= paginacao.limit %>">
+    <button type="submit" class="btn btn-sm btn-primary">Filtrar</button>
+    <% if (busca || filtro !== 'compradores') { %><a href="/homecare" class="btn btn-sm btn-outline">Limpar</a><% } %>
+  </form>
+  <span class="total-registros"><%= paginacao.total %> registro(s)</span>
+</div>
+
+<% if (paginacao.total > paginacao.limit) { %>
+  <div class="alert alert-info">Use a busca ou paginação para refinar os resultados.</div>
+<% } %>
+
+<div class="tab-panel">
+  <h3>
+    <% if (filtro === 'nunca') { %>Clientes que NÃO compraram Home Care<% } %>
+    <% if (filtro === 'compradores') { %>Compradores de Home Care<% } %>
+    <% if (filtro === 'uma_vez') { %>Clientes com uma compra de Home Care<% } %>
+    <% if (filtro === 'mais_de_uma') { %>Clientes com mais de uma compra de Home Care<% } %>
+    <span class="badge badge-info"><%= paginacao.total %></span>
+  </h3>
+
+  <% if (clientes.length === 0) { %>
+    <p class="sem-dados">Nenhum registro encontrado.</p>
+  <% } else { %>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Celular</th>
+          <th>E-mail</th>
+          <th>Mão</th>
+          <th>Pé</th>
+          <th>Cabelo</th>
+          <th>Qtd Compras</th>
+          <th>1ª Compra</th>
+          <th>Última mov.</th>
+          <th>Ação sugerida</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% clientes.forEach(c => { %>
+        <tr>
+          <td><%= c.nome || '—' %></td>
+          <td><%= c.celular || '—' %></td>
+          <td><%= c.email || '—' %></td>
+          <td class="<%= c.fez_mao ? 'sim' : 'nao' %>"><%= c.fez_mao ? '✓' : '—' %></td>
+          <td class="<%= c.fez_pe ? 'sim' : 'nao' %>"><%= c.fez_pe ? '✓' : '—' %></td>
+          <td class="<%= c.fez_cabelo ? 'sim' : 'nao' %>"><%= c.fez_cabelo ? '✓' : '—' %></td>
+          <td><strong><%= c.qtd_compras_homecare || 0 %></strong></td>
+          <td><%= c.primeira_compra_homecare || '—' %></td>
+          <td><%= c.ultima_data_evento || c.ultima_compra_homecare || '—' %></td>
+          <td class="sugestao-cell">
+            <% if ((c.qtd_compras_homecare || 0) === 0) { %>
+              Abordar com primeira oferta de Home Care
+            <% } else if (c.qtd_compras_homecare === 1) { %>
+              Enviar campanha de recompra
+            <% } else { %>
+              Fidelizado — oferecer novidades
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+
+<% if (paginacao.totalPaginas > 1) { %>
+<div class="paginacao">
+  <% if (paginacao.temAnterior) { %>
+    <a href="/homecare<%= queryString(queryBase, { page: paginacao.page - 1 }) %>" class="btn btn-sm btn-outline">← Anterior</a>
+  <% } %>
+  <span>Página <%= paginacao.page %> de <%= paginacao.totalPaginas %></span>
+  <% if (paginacao.temProxima) { %>
+    <a href="/homecare<%= queryString(queryBase, { page: paginacao.page + 1 }) %>" class="btn btn-sm btn-outline">Próxima →</a>
+  <% } %>
+</div>
+<% } %>
+
+<% } %>
+
+<%- include('layout/footer') %>

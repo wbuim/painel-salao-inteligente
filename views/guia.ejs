@@ -1,0 +1,110 @@
+<%- include('layout/header', { titulo: 'Guia de Uso', pagina: 'guia', usuario }) %>
+
+<div class="page-header">
+  <h2>Guia de Uso — Painel Salão Inteligente</h2>
+</div>
+
+<div class="guia-page">
+  <section class="guia-section">
+    <h3>1. O que é o painel</h3>
+    <p>Este painel importa relatórios exportados do Avec e cruza informações de clientes, serviços e produtos. O objetivo é ajudar a gestora a tomar decisões comerciais com base em dados, como identificar oportunidades de venda de Home Care, clientes que fazem apenas um tipo de serviço, comportamento por período, produtos mais vendidos e faturamento por serviços/produtos.</p>
+  </section>
+
+  <section class="guia-section">
+    <h3>2. Como importar relatórios</h3>
+    <ul>
+      <li>Acesse Importações.</li>
+      <li>Escolha o tipo correto de relatório.</li>
+      <li>Selecione apenas 1 arquivo por vez.</li>
+      <li>Informe o período inicial e final, se souber o filtro usado no Avec.</li>
+      <li>Clique em importar e aguarde a tela de processamento.</li>
+      <li>Para relatórios grandes, aguarde finalizar antes de enviar outro arquivo.</li>
+    </ul>
+  </section>
+
+  <section class="guia-section">
+    <h3>3. Tipos de relatório e o que alimentam</h3>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Relatório</th>
+            <th>Uso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Mão / Manicure — 0008 Clientes por Serviço</strong></td><td>Usado quando o relatório 0008 foi filtrado por Manicure. Cria eventos de serviço de mão e ajuda a identificar clientes que fazem mão e não fazem pé, cabelo ou produto.</td></tr>
+          <tr><td><strong>Pé / Pedicure — 0008 Clientes por Serviço</strong></td><td>Usado quando o relatório 0008 foi filtrado por Pedicure. Cria eventos de serviço de pé e ajuda a identificar clientes que fazem pé e não fazem mão, cabelo ou produto.</td></tr>
+          <tr><td><strong>Mão e Pé — 0008 Serviço combinado ou filtrado</strong></td><td>Usado quando o relatório 0008 foi filtrado por um serviço combinado, como Pé e Mão, se existir no Avec. Ajuda a separar clientes que já fazem os dois serviços.</td></tr>
+          <tr><td><strong>Cabelo — 0008 Clientes por Serviço</strong></td><td>Usado quando o relatório 0008 foi filtrado por serviços de cabelo. Ajuda a identificar oportunidades de venda de Home Care para clientes de cabelo.</td></tr>
+          <tr><td><strong>Home Care — 0041 Produtos Vendidos filtrado</strong></td><td>Usado quando o relatório 0041 foi filtrado para produtos Home Care. Registra compras de produtos de tratamento e ajuda a identificar clientes que nunca compraram ou compraram apenas uma vez.</td></tr>
+          <tr><td><strong>Produtos Vendidos — 0041</strong></td><td>Registra vendas de produtos. Pode ser usado para análise de produtos vendidos.</td></tr>
+          <tr><td><strong>Vendas Detalhadas / Serviços e Produtos — 0180</strong></td><td>Importa todos os serviços e produtos vendidos no período. Separa venda_servico e venda_produto. Permite ver faturamento por serviço/produto, top serviços, top produtos, profissionais, comandas e conversão serviço para produto.</td></tr>
+          <tr><td><strong>Clientes Atendidos — 0002</strong></td><td>Traz clientes atendidos no período. Ajuda a enriquecer a base com visitas, consumo e histórico.</td></tr>
+          <tr><td><strong>Faturamento por Cliente / Ticket Médio — 0083</strong></td><td>Traz faturamento, número de comandas e ticket médio por cliente. Pode não ter data real de evento, então alguns filtros por data podem não se aplicar perfeitamente.</td></tr>
+          <tr><td><strong>Outros — sem análise específica</strong></td><td>Pode ser usado para armazenar relatórios sem análise específica. Não gera oportunidades automáticas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guia-section">
+    <h3>4. Como funcionam as duplicidades</h3>
+    <p>O sistema cria uma chave única para cada evento chamada <code>event_key</code>. Essa chave considera cliente, tipo de evento, data, item, profissional, comanda, valor e origem quando disponível.</p>
+    <p>Se o mesmo arquivo for enviado novamente, o sistema evita duplicar. Se o mesmo período for exportado novamente, mas com algumas linhas novas, ele importa apenas as novas. Linhas repetidas aparecem como duplicadas ignoradas.</p>
+    <div class="guia-grid">
+      <div><strong>Importado</strong><span>Arquivo processado com sucesso.</span></div>
+      <div><strong>Parcial</strong><span>Houve linhas novas e duplicadas ignoradas.</span></div>
+      <div><strong>Duplicado</strong><span>Nada novo foi importado.</span></div>
+      <div><strong>Rejeitado</strong><span>A planilha não parece corresponder ao tipo escolhido.</span></div>
+      <div><strong>Erro</strong><span>A importação foi interrompida ou falhou.</span></div>
+    </div>
+  </section>
+
+  <section class="guia-section">
+    <h3>5. Como funcionam os filtros por data</h3>
+    <p>Dashboard e Oportunidades podem ser filtradas por intervalo, por exemplo abril de 2026: <code>/dashboard?inicio=2026-04-01&amp;fim=2026-04-30</code>.</p>
+    <p>O filtro usa a data normalizada <code>data_evento_iso</code>. Eventos sem data confiável podem não entrar no filtro. Sem filtro, o sistema considera todos os dados importados.</p>
+  </section>
+
+  <section class="guia-section">
+    <h3>6. Como ver os períodos já importados</h3>
+    <p>Acesse Importações e veja a seção Cobertura dos dados importados. Ela mostra primeira data encontrada, última data encontrada, arquivos importados, linhas importadas, duplicadas ignoradas e última importação por relatório.</p>
+    <p>Use os botões Dashboard e Oportunidades para analisar o período daquele relatório.</p>
+  </section>
+
+  <section class="guia-section">
+    <h3>7. Boas práticas</h3>
+    <ul>
+      <li>Importar apenas 1 arquivo por vez.</li>
+      <li>Escolher o tipo correto antes de importar.</li>
+      <li>Não misturar relatórios diferentes no mesmo tipo.</li>
+      <li>Informar período início/fim se lembrar o filtro usado no Avec.</li>
+      <li>Se aparecer duplicado, não insistir no mesmo arquivo.</li>
+      <li>Para 0180 grande, aguardar finalizar antes de importar outro.</li>
+      <li>Evitar abrir Dashboard/Oportunidades enquanto uma importação muito grande estiver rodando.</li>
+      <li>Conferir a cobertura dos dados antes de analisar um mês específico.</li>
+    </ul>
+  </section>
+
+  <section class="guia-section">
+    <h3>8. Limitações conhecidas</h3>
+    <ul>
+      <li>O relatório 0083 pode não ter data real de evento.</li>
+      <li>Alguns relatórios dependem da qualidade da data exportada.</li>
+      <li>O painel é ferramenta de apoio à decisão, não substitui conferência financeira/contábil oficial.</li>
+      <li>Produtos técnicos podem aparecer no 0180; nem todo produto do 0180 é Home Care.</li>
+    </ul>
+  </section>
+
+  <section class="guia-section">
+    <h3>9. Exemplos práticos</h3>
+    <div class="guia-grid">
+      <div><strong>Analisar abril de 2026</strong><span>Ir para Dashboard, informar 01/04/2026 até 30/04/2026 e ver serviços, produtos, faturamento e oportunidades.</span></div>
+      <div><strong>Clientes de cabelo sem produto</strong><span>Importar Cabelo — 0008, Home Care — 0041 filtrado e 0180, se disponível. Depois abrir Oportunidades.</span></div>
+      <div><strong>Conferir dados disponíveis</strong><span>Abrir Importações, ver Cobertura dos dados importados e confirmar se o período desejado já está no sistema.</span></div>
+    </div>
+  </section>
+</div>
+
+<%- include('layout/footer') %>
