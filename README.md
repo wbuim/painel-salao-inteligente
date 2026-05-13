@@ -54,18 +54,31 @@ O painel recebe relatórios externos (XLS/XLSX/CSV), processa e normaliza os dad
 
 ---
 
-## Screenshots Planejados
+## Screenshots
 
-> As capturas de tela serão adicionadas após aprovação do portfólio.
+As imagens abaixo apresentam algumas telas do projeto em uso, com dados sensíveis removidos ou ocultados para fins de portfólio.
 
-```
-docs/screenshots/login.png
-docs/screenshots/dashboard.png
-docs/screenshots/importacoes.png
-docs/screenshots/oportunidades.png
-docs/screenshots/clientes.png
-```
+### Login
 
+<img src="docs/screenshots/login.png" alt="Login" width="900">
+
+### Dashboard
+
+<img src="docs/screenshots/dashboard.png" alt="Dashboard" width="900">
+
+### Importações
+
+<img src="docs/screenshots/importacoes.png" alt="Importações" width="900">
+
+### Oportunidades
+
+<img src="docs/screenshots/oportunidades.png" alt="Oportunidades" width="900">
+
+### Clientes
+
+<img src="docs/screenshots/clientes.png" alt="Clientes" width="900">
+
+---
 ---
 
 ## Estrutura do Projeto
